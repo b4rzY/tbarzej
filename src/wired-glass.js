@@ -1,3 +1,4 @@
+import {glassVertex,glassFragment} from './glass-material.js';
 let THREE;
 // Original implementation. Three.js MIT license accompanies the local vendor files.
 const section=document.querySelector('#glass-playground');
@@ -7,40 +8,34 @@ function init(){
  const canvas=stage.querySelector('canvas'), slider=section.querySelector('[data-glass-roughness]'), reset=section.querySelector('[data-glass-reset]');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let renderer;
- try{renderer=new THREE.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'low-power'});}catch{return;}
+ try{renderer=new THREE.WebGLRenderer({canvas,alpha:false,antialias:false,powerPreference:'low-power'});}catch{stage.setAttribute('aria-label','Static garden preview. Interactive glass requires WebGL support.');slider.disabled=true;reset.disabled=true;section.querySelector('.glass-toolbar > span').textContent='Static preview · WebGL unavailable in this browser';return;}
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
- const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,0,2);camera.position.z=1;
- const texture=new THREE.TextureLoader().load('./assets/glass-garden.jpg',()=>{stage.classList.add('has-webgl');},undefined,()=>{renderer.dispose();});
+ const scene=new THREE.Scene(),garden=new THREE.Scene();
+ garden.background=new THREE.Color('#38492a');
+ const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,0,7);
+ const targetRT=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true});targetRT.depthTexture=new THREE.DepthTexture(1,1);
+ const texture=new THREE.TextureLoader().load('./assets/glass-garden-v2.jpg',()=>stage.classList.add('has-webgl'));
  texture.colorSpace=THREE.SRGBColorSpace;
- const uniforms={uMap:{value:texture},uSize:{value:new THREE.Vector2(1200,700)},uPointer:{value:new THREE.Vector2()},uTime:{value:0},uRough:{value:.63},uImageAspect:{value:1.5}};
- texture.onUpdate=()=>{if(texture.image)uniforms.uImageAspect.value=texture.image.width/texture.image.height;};
- const material=new THREE.ShaderMaterial({uniforms,vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:`
- precision highp float; varying vec2 vUv;uniform sampler2D uMap;uniform vec2 uSize,uPointer;uniform float uTime,uRough,uImageAspect;
- float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
- float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
- void main(){vec2 uv=vUv;float asp=uSize.x/uSize.y;vec2 screen=uv*uSize;vec2 q=screen*.21;
- float n=noise(q)+.5*noise(q*2.7);vec2 normal=vec2(noise(q+vec2(.37,0.))-n,noise(q+vec2(0.,.37))-n);
- vec2 sampleUv=uv; if(asp>uImageAspect)sampleUv.y=(uv.y-.5)*uImageAspect/asp+.5;else sampleUv.x=(uv.x-.5)*asp/uImageAspect+.5;
- sampleUv=.87*(sampleUv-.5)+.5+uPointer*.023;
- sampleUv+=normal*.022*uRough+vec2(sin(uv.y*9.+uTime*.18),cos(uv.x*8.+uTime*.12))*.0015;
- vec3 col=texture2D(uMap,sampleUv).rgb;
- float blur=.0035*uRough;col=(col*2.+texture2D(uMap,sampleUv+vec2(blur,0)).rgb+texture2D(uMap,sampleUv-vec2(blur,0)).rgb+texture2D(uMap,sampleUv+vec2(0,blur)).rgb+texture2D(uMap,sampleUv-vec2(0,blur)).rgb)/6.;
- vec2 wire=abs(fract((screen+uPointer*5.)/14.)-.5);float grid=1.-smoothstep(.022,.075,min(wire.x,wire.y));col=mix(col,vec3(.65,.71,.53),grid*.35);col*=1.-grid*.13;
- vec2 light=(uv-vec2(.73+uPointer.x*.15,.86+uPointer.y*.09))*vec2(1.,1.45);float spec=exp(-dot(light,light)*4.5);float pebble=pow(max(0.,normal.x*.6+normal.y*.7+.28),3.);
- col+=vec3(.83,.9,.7)*(spec*.23+pebble*spec*uRough*.9);col+=n*.04*uRough;
- float edge=pow(abs(uv.x-.5)*1.6,4.)+pow(abs(uv.y-.5)*1.6,4.);col*=1.-edge*.16;
- gl_FragColor=vec4(col,1.);
-#include <tonemapping_fragment>\n#include <colorspace_fragment>
- }`});
- scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),material));
+ const back=new THREE.Mesh(new THREE.PlaneGeometry(30,18),new THREE.MeshBasicMaterial({map:texture,color:0xabb996}));back.position.z=-5;garden.add(back);
+ // Individual curled leaves occupy several actual depths behind the glass.
+ const leafShape=new THREE.Shape();leafShape.moveTo(0,-.65);leafShape.bezierCurveTo(-.5,-.25,-.52,.35,0,.65);leafShape.bezierCurveTo(.52,.35,.5,-.25,0,-.65);
+ const leafGeo=new THREE.ShapeGeometry(leafShape,12);const pos=leafGeo.attributes.position;for(let i=0;i<pos.count;i++){pos.setZ(i,.13*Math.cos(pos.getX(i)*4.)+.07*Math.sin(pos.getY(i)*4.));}leafGeo.computeVertexNormals();
+ const leaves=[];let seed=732;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ garden.add(new THREE.HemisphereLight(0xe8eab9,0x142013,2.3));const sun=new THREE.DirectionalLight(0xffefd0,2.2);sun.position.set(-3,5,4);garden.add(sun);
+ for(let i=0;i<130;i++){const leaf=new THREE.Mesh(leafGeo,new THREE.MeshStandardMaterial({color:new THREE.Color().setHSL(.20+rand()*.09,.3+rand()*.25,.10+rand()*.18),roughness:.48,side:THREE.DoubleSide}));leaf.position.set(i<25?-3.+rand()*3.5:1.+rand()*7.,i<25?-4.+rand()*3.:-4.+rand()*8.,-1.-rand()*3.5);leaf.rotation.set(rand()*.7,rand()*.9-.45,rand()*Math.PI*2.);leaf.scale.setScalar(.3+rand()*.6);leaf.userData.phase=rand()*6.;leaf.userData.angle=leaf.rotation.z;garden.add(leaf);leaves.push(leaf);}
+ const stemMaterial=new THREE.MeshStandardMaterial({color:0x526333,roughness:.85});
+ for(let i=0;i<12;i++){const x=-2.5+i*.65;const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(x,-5,-2),new THREE.Vector3(x+.2,-2,-2.2),new THREE.Vector3(x+Math.sin(i)*.7,.1,-2.5),new THREE.Vector3(x+.3,2.5,-2.6)]);garden.add(new THREE.Mesh(new THREE.TubeGeometry(curve,16,.018,5,false),stemMaterial));}
+ const uniforms={uGarden:{value:targetRT.texture},uDepth:{value:targetRT.depthTexture},uSize:{value:new THREE.Vector2(1200,700)},uEye:{value:camera.position},uTime:{value:0},uRough:{value:.82}};
+ const material=new THREE.ShaderMaterial({uniforms,vertexShader:glassVertex,fragmentShader:glassFragment});
+ const pane=new THREE.Mesh(new THREE.PlaneGeometry(40,25),material);scene.add(pane);
  const target=new THREE.Vector2();let active=false,raf=0,last=0;
- const size=()=>{const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);uniforms.uSize.value.set(r.width,r.height);};
+ const size=()=>{const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);uniforms.uSize.value.set(canvas.width,canvas.height);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();targetRT.setSize(canvas.width,canvas.height);};
  new ResizeObserver(size).observe(stage);size();
  const move=e=>{const r=stage.getBoundingClientRect();target.set(((e.clientX-r.left)/r.width-.5)*2,-((e.clientY-r.top)/r.height-.5)*2);};
  stage.addEventListener('pointermove',move,{passive:true});stage.addEventListener('pointerleave',()=>target.set(0,0));
  stage.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();target.x=THREE.MathUtils.clamp(target.x+(e.key==='ArrowRight'?.2:e.key==='ArrowLeft'?-.2:0),-1,1);target.y=THREE.MathUtils.clamp(target.y+(e.key==='ArrowUp'?.2:e.key==='ArrowDown'?-.2:0),-1,1);}});
- slider.addEventListener('input',()=>uniforms.uRough.value=Number(slider.value));reset.addEventListener('click',()=>{target.set(0,0);slider.value='.63';uniforms.uRough.value=.63;});
- function frame(t){raf=0;if(!active||document.hidden)return;if(t-last>32){uniforms.uPointer.value.lerp(target,.07);uniforms.uTime.value=reduced.matches?0:t*.001;renderer.render(scene,camera);last=t;}raf=requestAnimationFrame(frame);}
+ slider.addEventListener('input',()=>uniforms.uRough.value=Number(slider.value));reset.addEventListener('click',()=>{target.set(0,0);slider.value='.82';uniforms.uRough.value=.82;});
+ function frame(t){raf=0;if(!active||document.hidden)return;if(t-last>32){camera.position.x+=(target.x*.8-camera.position.x)*.07;camera.position.y+=(target.y*.4-camera.position.y)*.07;camera.lookAt(0,0,0);uniforms.uTime.value=reduced.matches?0:t*.001;for(const leaf of leaves)leaf.rotation.z=leaf.userData.angle+(reduced.matches?0:Math.sin(t*.00045+leaf.userData.phase)*.025);renderer.setRenderTarget(targetRT);renderer.render(garden,camera);renderer.setRenderTarget(null);renderer.render(scene,camera);last=t;}raf=requestAnimationFrame(frame);}
  function run(){if(active&&!document.hidden&&!raf)raf=requestAnimationFrame(frame);}
  new IntersectionObserver(entries=>{active=entries[0].isIntersecting;if(active)run();else{cancelAnimationFrame(raf);raf=0;}},{rootMargin:'150px'}).observe(stage);
  document.addEventListener('visibilitychange',run);
