@@ -21,3 +21,6 @@ The character-field black hole, petal and wave studies are independently impleme
 ## US $100 ASCII study
 
 The Benjamin Franklin note study samples the low-resolution official specimen image from the U.S. Currency Education Program, https://www.uscurrency.gov/denominations/100 . Its SPECIMEN markings are retained. Reference: https://www.uscurrency.gov/sites/default/files/styles/bill_version/public/denominations/100-front-2013-present.jpg.jpg?itok=tVYD2VJT . The character-rendering and animation code are independently implemented. This is an on-screen illustrative artwork, not a currency-printing asset.
+
+## Wired-glass playground
+Original Three.js shader and interaction implementation, inspired by the visual idea of wired architectural glass. No Neilson source code or assets are included. Garden photograph generated for this project with OpenAI image generation. Three.js 0.181.1 is distributed locally under MIT; full license at `src/vendor/THREE-LICENSE.txt`.
