@@ -28,6 +28,9 @@
   // Keep the existing cosmos cursor; never draw a second foreground cursor.
   const active=new Map(), shifted=new Map();let x=-1000,y=-1000,frame=0,visible=false,touch=false;
   const candidates=[...document.querySelectorAll('h1,h2,h3,p,.case img,.showcase-title,.showcase-copy')];
+  const inView=new Set();
+  const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting)inView.add(entry.target);else inView.delete(entry.target);}}, {rootMargin:'170px'});
+  for(const el of candidates)observer.observe(el);
   function reset(){for(const [el,{filter,original}] of active){el.style.filter=original;filter.remove();}active.clear();for(const [el,original]of shifted)el.style.transform=original;shifted.clear();}
   function activate(el){
     const filter=document.createElementNS(NS,'filter');const id='gravity-'+Math.random().toString(36).slice(2);
@@ -39,7 +42,7 @@
   function render(){
     frame=0;if(!visible||document.hidden){reset();return;}
     for(const [el,original]of shifted)el.style.transform=original;shifted.clear();const keep=new Set();
-    const nearby=candidates.map(el=>({el,rect:el.getBoundingClientRect()})).filter(({rect})=>rect.width>0&&rect.height>0&&rect.width*rect.height<500000&&x>rect.left-radius&&x<rect.right+radius&&y>rect.top-radius&&y<rect.bottom+radius).sort((a,b)=>Math.hypot(x-(a.rect.left+a.rect.width/2),y-(a.rect.top+a.rect.height/2))-Math.hypot(x-(b.rect.left+b.rect.width/2),y-(b.rect.top+b.rect.height/2))).slice(0,touch?2:3);
+    const nearby=[...inView].map(el=>({el,rect:el.getBoundingClientRect()})).filter(({rect})=>rect.width>0&&rect.height>0&&rect.width*rect.height<500000&&x>rect.left-radius&&x<rect.right+radius&&y>rect.top-radius&&y<rect.bottom+radius).sort((a,b)=>Math.hypot(x-(a.rect.left+a.rect.width/2),y-(a.rect.top+a.rect.height/2))-Math.hypot(x-(b.rect.left+b.rect.width/2),y-(b.rect.top+b.rect.height/2))).slice(0,touch?2:3);
     for(const {el,rect} of nearby){
       if(touch){
         // GPU-friendly direct touch feedback. No SVG filtering, canvas sampling,
@@ -57,6 +60,7 @@
     for(const [el,state]of active)if(!keep.has(el)){el.style.filter=state.original;state.filter.remove();active.delete(el);}
   }
   function update(event){
+    if(event.target?.closest?.('.glass-stage,button,input,a,canvas')){stop();return;}
     if((window.visualViewport?.scale||1)>1.05){stop();return;}
     touch=event.pointerType==='touch'||matchMedia('(pointer: coarse)').matches;
     x=event.clientX;y=event.clientY;visible=true;if(!frame)frame=requestAnimationFrame(render);

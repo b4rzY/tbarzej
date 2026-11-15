@@ -27,7 +27,7 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const coarse = window.matchMedia('(pointer: coarse)');
   let width = 0, height = 0, dpr = 1, stars = [], nodes = [];
-  let frame = 0, lastFrame = 0, resizeTimer = 0, destroyed = false, motionTime = 0;
+  let frame = 0, lastFrame = 0, resizeTimer = 0, destroyed = false, motionTime = 0, inputFrame = 0;
   let scrollEnergy = 0, lastScrollY = window.scrollY || 0;
   let enabled = true, explicitMotion = false;
   const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, strength: 0, targetStrength: 0 };
@@ -264,7 +264,8 @@
     pointer.targetX = event.clientX; pointer.targetY = event.clientY; pointer.targetStrength = 1;
     pointer.x = event.clientX; pointer.y = event.clientY;
     if (!enabled) pointer.strength = 1;
-    drawMesh(motionTime);
+    // Autoplay consumes the latest pointer once per frame, never per device event.
+    if (!enabled && !inputFrame && !document.hidden) inputFrame=requestAnimationFrame(()=>{inputFrame=0;drawMesh(motionTime);});
   }
   const onScroll = () => { const current=window.scrollY||0; if(enabled) scrollEnergy=Math.min(1,scrollEnergy+Math.abs(current-lastScrollY)/180); lastScrollY=current; };
   const onLeave = () => { pointer.targetStrength = 0; if (!enabled) { pointer.strength = 0; drawMesh(motionTime); } };
@@ -275,9 +276,9 @@
     announce(); return getState();
   }
   function onPreference() { if (!explicitMotion) { enabled = true; if (!enabled) { cancelAnimationFrame(frame); frame = 0; drawMesh(0); } else start(); } announce(); }
-  function onVisibility() { if (document.hidden) { cancelAnimationFrame(frame); frame = 0; } else start(); announce(); }
+  function onVisibility() { if (document.hidden) { cancelAnimationFrame(frame); cancelAnimationFrame(inputFrame); inputFrame=0; frame = 0; } else start(); announce(); }
   function destroy() {
-    destroyed = true; cancelAnimationFrame(frame); clearTimeout(resizeTimer);
+    destroyed = true; cancelAnimationFrame(frame); cancelAnimationFrame(inputFrame); clearTimeout(resizeTimer);
     window.visualViewport?.removeEventListener('resize', onLeave);
     window.removeEventListener('touchstart', onTouch); window.removeEventListener('touchmove', onTouch);
     window.removeEventListener('touchend', onTouchEnd); window.removeEventListener('touchcancel', onLeave);

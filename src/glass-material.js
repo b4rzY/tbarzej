@@ -1,14 +1,14 @@
-// Independent hammered-glass material. Finite-difference normals remain attached
+// Independent hammered-glass material. Analytic normals remain attached
 // to the pane, not the viewport; the garden render target sits at a separate depth.
 export const glassVertex=`varying vec2 vUv;varying vec3 vWorld;void main(){vUv=uv;vWorld=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 export const glassFragment=`precision highp float;
 varying vec2 vUv;varying vec3 vWorld;uniform sampler2D uGarden,uDepth;uniform vec2 uSize;uniform vec3 uEye;uniform float uRough,uTime;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
-float heightAt(vec2 p){return noise(p)*.65+noise(p*2.2)*.23+noise(p*4.1)*.06;}
+// Exact gradient of smooth value noise: three evaluations instead of fifteen.
+vec2 gradient(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f),du=6.*f*(1.-f);float a=hash(i),b=hash(i+vec2(1,0)),c=hash(i+vec2(0,1)),d=hash(i+vec2(1,1));return vec2(mix(b-a,d-c,u.y)*du.x,mix(c-a,d-b,u.x)*du.y);}
 void main(){
- vec2 p=vWorld.xy*65.;float h=heightAt(p);float e=.06;
- vec2 slope=vec2(heightAt(p+vec2(e,0))-heightAt(p-vec2(e,0)),heightAt(p+vec2(0,e))-heightAt(p-vec2(0,e)))/(2.*e);
+ vec2 p=vWorld.xy*65.;
+ vec2 slope=gradient(p)*.65+gradient(p*2.2)*(.23*2.2)+gradient(p*4.1)*(.06*4.1);
  vec3 N=normalize(vec3(-slope*(.8+uRough*1.2),1.));vec3 V=normalize(uEye-vWorld);
  vec2 screen=gl_FragCoord.xy/uSize;vec3 ray=refract(-V,N,1./1.48);vec3 flatRay=refract(-V,vec3(0.,0.,1.),1./1.48);vec2 bend=(ray.xy/max(.2,abs(ray.z)))-(flatRay.xy/max(.2,abs(flatRay.z)));vec2 refracted=screen+bend*(.008+uRough*.023);
  float depthSample=texture2D(uDepth,screen).r;float eyeDepth=20./(100.1-(depthSample*2.-1.)*99.9);float gap=clamp(eyeDepth-length(uEye-vWorld),.2,6.);float radius=.0007+uRough*.001*gap;vec3 garden=texture2D(uGarden,refracted).rgb*.28;

@@ -6,6 +6,6 @@ const js=await readFile('src/wired-glass.js','utf8');
 const css=await readFile('src/wired-glass.css','utf8');
 test('glass playground preserves existing interactive sections',()=>{for(const id of ['glass-playground','code-art','qr-studio'])assert.equal(html.split(`id="${id}"`).length,2);});
 test('glass uses local Three.js, lazy loads and has GPU fallback',()=>{assert.match(js,/await import\('\.\/vendor\/three.module.js'\)/);assert.match(js,/IntersectionObserver/);assert.match(html,/glass-fallback/);assert.match(js,/webglcontextlost/);});
-test('glass supports keyboard and avoids costly hidden-tab work',()=>{assert.match(js,/ArrowLeft/);assert.match(js,/document.hidden/);assert.match(js,/prefers-reduced-motion/);assert.match(js,/Math.min\(devicePixelRatio,1.5\)/);});
+test('glass supports keyboard and avoids costly hidden-tab work',()=>{assert.match(js,/bindGlassControls/);assert.match(js,/document.hidden/);assert.match(js,/prefers-reduced-motion/);assert.match(js,/800000/);assert.match(js,/1200/);});
 test('glass spans viewport and provides accessible material controls',()=>{assert.match(css,/width:100%/);assert.match(html,/for="glass-texture"/);assert.match(html,/data-glass-reset/);});
 test('garden and required Three modules exist',async()=>{for(const p of ['src/assets/glass-garden.jpg','src/vendor/three.core.js','src/vendor/three.module.js','src/vendor/THREE-LICENSE.txt'])assert.ok((await stat(p)).size>0);});

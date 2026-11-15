@@ -4,3 +4,5 @@
 .glass-frame{inset:0;border:0;box-shadow:inset 0 0 90px #16261a44}.glass-frame:after{display:none}.glass-caption{display:none}.glass-stage{height:clamp(560px,68vw,900px)}
 
 .glass-controls :disabled{opacity:.45;cursor:not-allowed}
+
+.glass-stage{cursor:grab;user-select:none;touch-action:pan-y pinch-zoom}.glass-stage.is-dragging{cursor:grabbing}

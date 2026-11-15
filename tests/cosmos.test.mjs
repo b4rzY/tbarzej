@@ -26,7 +26,7 @@ test('occasional comet draws without any pointer input',()=>{const s=scene({coar
 
 test('the brightest foreground stars animate instead of being baked into the image',()=>{assert.match(code,/sparkle: true/);assert.match(code,/if \(star.sparkle\)/);assert.match(code,/createRadialGradient\(star.x/);assert.match(code,/time \/ 1000 \+ 10\) % 12/);assert.doesNotMatch(code,/canvas.style.transform/);});
 
-test('pointer particles respond immediately and loops with reduced-motion preference',()=>{const s=scene({reduced:true});const before=s.particles();s.events.get('pointermove').f({clientX:200,clientY:330,pointerType:'mouse'});assert.ok(s.particles()>before);assert.equal(s.w.portfolioCosmos.getState().motion,true);});
+test('pointer particles respond on the next frame and loop with reduced-motion preference',()=>{const s=scene({reduced:true});const before=s.particles();s.events.get('pointermove').f({clientX:200,clientY:330,pointerType:'mouse'});assert.equal(s.particles(),before);s.tick();assert.ok(s.particles()>before);assert.equal(s.w.portfolioCosmos.getState().motion,true);});
 test('particle response sits above scrim without covering page content',()=>{const html=readFileSync('src/index.html','utf8'),css=readFileSync('src/styles.css','utf8');assert.match(html,/id="interaction-canvas"/);assert.match(css,/\.cosmos-scrim\{z-index:1\}#interaction-canvas\{z-index:2\}/);});
 
 test('particle field replaces triangular grid and keeps work bounded',()=>{assert.doesNotMatch(code,/edges.push|for \(const \[a, b\] of edges\)/);assert.match(code,/height \/ 6500/);assert.match(code,/const ease = enabled \? .22 : 1/);assert.match(code,/original.x \+ drift/);});
@@ -34,3 +34,4 @@ test('particle field replaces triangular grid and keeps work bounded',()=>{asser
 test('existing galaxy cursor remains the only black hole',()=>{assert.match(code,/drawHorizon\(time\);/);assert.match(code,/drawLens\(\);/);});
 test('scroll energizes star trails passively and is removed on teardown',()=>{const s=scene();assert.equal(s.events.get('scroll').opt.passive,true);s.w.scrollY=250;s.events.get('scroll').f();s.tick(1000);s.w.portfolioCosmos.destroy();assert.equal(s.events.has('scroll'),false);assert.match(code,/if \(enabled && scrollEnergy > .05\)/);});
 test('foreground twinkle is faster and above the scrim',()=>{assert.match(code,/time \* .0022 \* star.speed/);assert.match(readFileSync('src/styles.css','utf8'),/#mesh-canvas\{z-index:2\}#interaction-canvas\{z-index:3\}/);});
+test('a burst of pointer events paints once through the existing animation loop',()=>{const s=scene();const before=s.dots();for(let i=0;i<100;i++)s.events.get('pointermove').f({clientX:100+i,clientY:330,pointerType:'mouse'});assert.equal(s.dots(),before);s.tick();assert.ok(s.dots()>before);});
