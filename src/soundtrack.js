@@ -31,7 +31,7 @@
   // Call play synchronously in this trusted click, preserving Safari user activation.
   startPlayback();
  }
- document.addEventListener('click',unlockOnGesture,true);
+ if(root.dataset.autoplay!=='off')document.addEventListener('click',unlockOnGesture,true);
  play.addEventListener('click',()=>{
   if(!url)return;
   if(!audio.paused){userPaused=true;generation++;pending=false;disarmUnlock();audio.pause();render();return;}
@@ -55,6 +55,6 @@
  window.portfolioSoundtrack={setLanguage(next){lang=next==='es'?'es':'en';render();},getState(){return{playing:!audio.paused,hasSource:!!url,position,failed,pending,autoplayBlocked,userPaused,removed};}};
  render();
  // Try once without a gesture; first real tap/click can unlock if policy blocks it.
- if(url)startPlayback();
+ if(url&&root.dataset.autoplay!=='off')startPlayback();
 })();
 ;

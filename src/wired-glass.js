@@ -16,7 +16,7 @@ function init(){
  garden.background=new THREE.Color('#38492a');
  const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,0,7);
  const targetRT=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true});targetRT.depthTexture=new THREE.DepthTexture(1,1);
- const texture=new THREE.TextureLoader().load('./assets/glass-garden-v2.jpg',()=>stage.classList.add('has-webgl'));
+ const texture=new THREE.TextureLoader().load(new URL(new URL('./assets/glass-garden-v2.jpg',import.meta.url).href,import.meta.url).href,()=>stage.classList.add('has-webgl'));
  texture.colorSpace=THREE.SRGBColorSpace;
  const back=new THREE.Mesh(new THREE.PlaneGeometry(30,18),new THREE.MeshBasicMaterial({map:texture,color:0xabb996}));back.position.z=-5;garden.add(back);
  // Individual curled leaves occupy several actual depths behind the glass.

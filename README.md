@@ -48,7 +48,7 @@ The Ñami case links to the public meal-planning web app and shows a signed-out 
 
 The procedural galaxy runs on desktop and mobile. Mouse movement and passive touch gestures reveal the mesh without blocking ordinary page scrolling. Reduced-motion preferences disable animation until explicitly enabled.
 
-The owner-supplied soundtrack is local, attempts audible looping autoplay once, and can be paused or adjusted. If browser policy blocks autoplay, an accessible Play control remains. No external audio request is used.
+The owner-supplied soundtrack is local, starts only on request in both designs, and can be paused or adjusted. If browser policy blocks autoplay, an accessible Play control remains. No external audio request is used.
 
 The soundtrack cue starts at 1:38 in the supplied extended arrangement and repeats from that phrase when the track ends. This entrance was selected from tonal and loudness analysis of this file, not a claimed movie-scene timestamp.
 
@@ -70,3 +70,9 @@ At the owner’s explicit direction, visible canvas scenes loop on load, includi
 ### Recognizable character studies
 
 Rose is an independently drawn vector design (editable SVG in assets), sampled into a character-color atlas. The $100 Franklin study uses the official US Currency Education Program specimen reference with its specimen labels retained. Zeus uses the owner-confirmed photo, with a tighter silhouette mask. Cached letter atlases avoid thousands of per-frame text calls; visible movement uses bounded strip deformation, breathing and sway at the existing 24fps art budget. These are animated illustrations, not biological motion reconstruction or legal tender.
+
+## Portfolio navigation
+
+The root document keeps the entire portfolio on one page. The same opening scene at /diseno-2/ leads to /proyectos/, /caso-bancario/, /experiencia/, /capacidades/ and /contacto/. Serve dist/ at the domain root with trailing slashes. Spanish opens by default. The language switch carries ?lang=en across pages. External work links open only on request. No private pitch is included.
+
+Use the static dist/ for navigation and the interactive QR and glass modules. The single-file review is only for the long page.
