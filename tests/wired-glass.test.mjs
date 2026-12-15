@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
-const html=await readFile('src/index.html','utf8');
+const html=await readFile('src/inmersivo/index.html','utf8');
 const js=await readFile('src/wired-glass.js','utf8');
 const css=await readFile('src/wired-glass.css','utf8');
 test('glass playground preserves existing interactive sections',()=>{for(const id of ['glass-playground','code-art','qr-studio'])assert.equal(html.split(`id="${id}"`).length,2);});

@@ -73,6 +73,6 @@ Rose is an independently drawn vector design (editable SVG in assets), sampled i
 
 ## Portfolio navigation
 
-The root document keeps the entire portfolio on one page. The same opening scene at /diseno-2/ leads to /proyectos/, /caso-bancario/, /experiencia/, /capacidades/ and /contacto/. Serve dist/ at the domain root with trailing slashes. Spanish opens by default. The language switch carries ?lang=en across pages. External work links open only on request. No private pitch is included.
+The default Clásico mode at / leads to /proyectos/, /caso-bancario/, /experiencia/, /capacidades/ and /contacto/. Inmersivo at /inmersivo/ keeps the entire portfolio on one page. Legacy home anchors open there, and /diseno-2/ redirects to /. Serve dist/ at the domain root with trailing slashes. Spanish opens by default. The language switch carries ?lang=en across pages. External work links open only on request. No private pitch is included.
 
 Use the static dist/ for navigation and the interactive QR and glass modules. The single-file review is only for the long page.

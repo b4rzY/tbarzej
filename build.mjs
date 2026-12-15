@@ -3,9 +3,11 @@ import {resolve} from 'node:path';
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist',{recursive:true});
 await cp('src','dist',{recursive:true});
-let html=(await readFile('src/index.html','utf8')).replaceAll('?v=20261112-fast2','');let css=await readFile('src/styles.css','utf8')+'\n'+await readFile('src/showcase.css','utf8');css+='\n'+await readFile('src/art-gallery.css','utf8');for(const extra of ['routes.css','qr-feature.css','wired-glass.css']){
+let html=(await readFile('src/inmersivo/index.html','utf8'))
+  .replaceAll('src="../','src="').replaceAll('href="../','href="')
+  .replace('data-base="../"','data-base="./"').replaceAll('?v=20261112-fast2','');let css=await readFile('src/styles.css','utf8')+'\n'+await readFile('src/showcase.css','utf8');css+='\n'+await readFile('src/art-gallery.css','utf8');for(const extra of ['routes.css','qr-feature.css','wired-glass.css']){
   css+='\n'+await readFile('src/'+extra,'utf8');
-  html=html.replace('<link rel="stylesheet" href="./'+extra+'">','');
+  html=html.replace('<link rel="stylesheet" href="'+extra+'">','');
 }
 let js=await readFile('src/study-data.js','utf8')+';\n'+await readFile('src/zeus-data.js','utf8')+';\n'+await readFile('src/ascii-art.js','utf8')+';\n'+await readFile('src/art-gallery.js','utf8')+';\n'+await readFile('src/cosmos.js','utf8')+';\n'+await readFile('src/soundtrack.js','utf8')+';\n'+await readFile('src/engine.js','utf8')+';\n'+await readFile('src/city.js','utf8')+';\n'+await readFile('src/app.js','utf8')+';\n'+await readFile('src/lensing.js','utf8')+';\n'+await readFile('src/showcase.js','utf8');
 const assetNames=['SpaceGrotesk.ttf','NotoSans-Regular.ttf','NotoSans-Bold.ttf','NotoSerif-Regular.ttf','workspace-study.svg','location-prototype.png','hero-render.png','nami-preview.jpg','interstellar-theme.mp3','qr-studio-preview.jpg','glass-garden-v2.jpg'];

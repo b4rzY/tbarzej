@@ -42,3 +42,14 @@ header.masthead{gap:0 10px}
 }
 @media(max-width:370px){.masthead .wordmark{font-size:18px}.variants a{padding:0 6px}.masthead .languages button{min-width:28px}header.masthead{gap:0 6px}}
 @media(prefers-reduced-motion:reduce){.recent-card,.masthead a{transition:none!important;transform:none!important}}
+
+@media(max-width:410px){
+ .masthead .variants a{padding-inline:6px}
+ .masthead .wordmark{font-size:20px}
+ header.masthead{column-gap:6px}
+}
+@media(max-width:365px){
+ .masthead .variants a{font-size:11px;padding-inline:5px}
+ .masthead .wordmark{font-size:17px}
+ .masthead .languages button{min-width:26px;padding-inline:1px}
+}
