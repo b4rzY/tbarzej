@@ -15,5 +15,10 @@ html=html.replace('<script src="cosmos.js" defer></script>','').replace('<script
 html=html.replace('<link rel="stylesheet" href="showcase.css">','').replace('<script src="lensing.js" defer></script>','').replace('<script src="showcase.js" defer></script>','');
 html=html.replace('<script src="study-data.js" defer></script>','').replace('<script src="zeus-data.js" defer></script>','').replace('<link rel="stylesheet" href="art-gallery.css">','').replace('<script src="ascii-art.js" defer></script>','').replace('<script src="art-gallery.js" defer></script>','');
 html=html.replace('</body>','<script>'+js.replaceAll('</script','<\\/script')+'</script></body>');
+html=html.replace('<link rel="stylesheet" href="work.css">','<style>'+await readFile('src/work.css','utf8')+'</style>').replace('<script src="work.js" defer></script>','<script>'+await readFile('src/work.js','utf8')+'</script>');
+for(const m of [...html.matchAll(/src="(assets\/work\/[^"]+)"/g)]){
+ const kind=m[1].endsWith('.svg')?'svg+xml':'jpeg';
+ html=html.replace(m[0],'src="data:image/'+kind+';base64,'+(await readFile('src/'+m[1])).toString('base64')+'"');
+}
 await writeFile('Tomas-Portfolio-Review.html',html);
 console.log('Built static dist/ and self-contained Tomas-Portfolio-Review.html. No publication.');

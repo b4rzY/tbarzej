@@ -33,3 +33,17 @@ test('deep links, navigation, and local assets resolve in dist',async()=>{
   assert.doesNotMatch(h,/brochure|BCI\.html|BCI\.pdf|Sebastián Álvarez|localhost|127\.0\.0\.1/i);
  }
 });
+
+test('all project previews have descriptions, progress, logic and no source links',()=>{
+ for(const [path,h] of docs){
+   assert.doesNotMatch(h,/href="[^"]*(github\.com|\.js"|\.mjs")/);
+   if(!['/','/proyectos/'].includes(path))continue;
+   const items=h.split('<article class="recent-card wk"').slice(1);
+   assert.equal(items.length,27);
+   for(const item of items){
+     const card=item.split('</article>')[0];
+     assert.match(card,/<img src=/);
+     for(const label of ['Summary','Method','Progress','Status'])assert.ok(card.includes(label+'"'));
+   }
+ }
+});

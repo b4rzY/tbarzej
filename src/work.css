@@ -1,0 +1,55 @@
+.wk-filters,.wk-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wk-filters{margin:0 0 25px}
+.wk-filters button,.wk-links button,.wk-more,.wk-close{font:500 15px var(--font-display);display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:8px;color:var(--blue);transition:background .2s,color .2s;border:0;background:transparent;padding:0}
+.wk-filters button,.wk-close{padding:0 16px;border:1px solid var(--line);border-radius:10px}
+.wk-filters button:hover,.wk-close:hover{background:#242d46}
+.wk-filters button[aria-pressed=true]{background:#d4d1ff;color:#121729}
+.wk-filters small{opacity:.8;font:inherit;font-size:12px}
+.recent-grid{gap:32px 22px}
+.recent-grid .wk[hidden]{display:none}
+.recent-grid .wk{padding:0 0 10px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;gap:10px}
+.recent-grid .wk:hover{background:transparent;transform:none}
+.recent-grid .wk .case-kind,.wk-text .case-kind{margin:8px 0 0;min-height:0;color:#c1bfea;letter-spacing:.04em;font-size:12px;line-height:1.4}
+.wk-image,.wk-stage{position:relative;overflow:hidden;background:#121a2b;display:block;aspect-ratio:1.6;width:100%;border-radius:12px;isolation:isolate}
+.wk-image{padding:0;border:0;cursor:zoom-in}
+.wk-image img,.wk-stage img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .35s}
+.wk-image:hover img{transform:scale(1.025)}
+.wk-badge{position:absolute;right:7px;bottom:7px;font:12px var(--font-display);color:#f6f5ff;background:#0a1026e8;padding:4px 8px;border-radius:5px}
+.wk-links{margin-top:auto;justify-content:space-between;gap:0 10px}
+.wk-links .wk-open{font-size:15px;color:#f3f2ff}
+.wk-open span:last-child{font-size:20px}
+.wk-links button:hover,.wk-more:hover{color:white;text-decoration:underline;text-underline-offset:5px}
+.wk-more{font-size:14px}
+body:has(#work-detail[open]){overflow:hidden}
+#work-detail{position:fixed;inset:0;margin:auto;padding:0;background:#0a1020;color:#eef2ff;max-height:91svh;width:min(95vw,1100px);max-width:95vw;border:1px solid #434964;border-radius:18px;overscroll-behavior:contain}
+#work-detail::backdrop{background:#010412df}
+.wk-dialog{padding:62px 30px 32px;display:grid;grid-template-columns:1.18fr 1fr;gap:32px;align-items:center}
+.wk-stage{aspect-ratio:auto;max-height:67svh}
+.wk-stage img{height:auto;max-height:67svh}
+.wk-close{position:absolute;right:12px;top:10px;z-index:1;background:#0a1020}
+.wk-text h4{font:500 clamp(29px,3vw,44px)/1.07 var(--font-display);letter-spacing:-.035em;margin:8px 0 14px}
+.wk-text h5{font:600 18px var(--font-display);color:var(--blue);margin:22px 0 6px}
+.wk-text p{font:16px/1.52 Noto,Arial,sans-serif;color:#d2dbed;margin:0}
+.wk-text .wk-more{margin-top:16px;border-bottom:1px solid #747e9c}
+.wk-filters :focus-visible,.wk :focus-visible,#work-detail :focus-visible{outline:2px solid #e9ecff;outline-offset:3px}
+@media(max-width:1050px){.recent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.wk-dialog{display:block;padding:0 18px 18px}.wk-close{position:sticky;top:0;margin:8px 0 12px auto;display:flex;width:max-content}.wk-stage,.wk-stage img{max-height:38svh}.wk-text{margin-top:18px}.wk-filters button{font-size:14px;padding:0 12px}}
+@media(max-width:600px){.recent-grid{grid-template-columns:100%}.wk-filters{display:grid;grid-template-columns:1fr 1fr}.wk-filters button{padding:0 6px}.wk-text p{font-size:15px}.recent-grid .wk .wk-summary{font-size:16px}.wk-links button,.wk-links .wk-more{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.wk-image img{transition:none;transform:none!important}}
+.work>.section-heading{padding-top:clamp(36px,4.5vw,66px);border-top:0;margin-bottom:24px;align-items:center}
+.work .jump{margin-bottom:20px;gap:3px 10px}
+.work .recent-heading{margin:0 0 18px;align-items:center}
+.work .recent-heading h3{font-size:24px}
+.work .recent-heading p{font-size:15px}
+.wk[data-kind=visual] .wk-image img{object-fit:cover;object-position:center bottom}
+@media(max-width:600px){
+.work .recent-heading h3{font-size:20px}
+.work .recent-heading p{font-size:14px}
+.work>.section-heading{gap:12px;margin-bottom:14px}
+.work .jump{gap:0 6px}
+.work .jump a{padding:0 3px;font-size:13px}
+.wk-filters button:first-child{grid-column:1/-1}
+}
+@media(min-width:1060px){.recent-grid .wk .wk-summary{font-size:16px}}
+.wk-badge{position:static;color:var(--muted);background:none;padding:0;font:inherit;white-space:nowrap}
+.wk-badge:before{content:" · "}
